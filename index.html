@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buat Neng</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Fredoka & Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            softBg: '#fff0f5',
+            softCard: '#ffe4ec',
+            pinkMain: '#ff7aa2',
+            pinkDeep: '#d63384',
+            plum: '#4a1d31',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(145deg, #fff0f5 0%, #ffe4ec 50%, #ffd6e5 100%);
+      color: #4a1d31;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glass card bersih & modern */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px rgba(214, 51, 132, 0.12);
+    }
+
+    /* Efek getar saat tanggal salah */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Transisi muncul lembut */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.42s ease forwards;
+    }
+
+    /* Confetti bintang & lingkaran pastel */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(540deg) scale(0.5); opacity: 0; }
+    }
+
+    /* Amplop interaktif */
+    .envelope-wrapper {
+      perspective: 1000px;
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Polaroid hover */
+    .polaroid {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.04) !important;
+      box-shadow: 0 18px 34px rgba(214, 51, 132, 0.2);
+      z-index: 10;
+    }
+
+    /* Tombol kabur-kaburan */
+    #runawayBtn {
+      transition: left 0.2s ease, top 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Dekorasi bubble background halus (bukan spam hati) */
+    .bg-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pinkMain/30 selection:text-plum">
+
+  <!-- Dekorasi background pastel lembut -->
+  <div class="bg-blob w-72 h-72 bg-pinkMain top-[-4rem] left-[-4rem]"></div>
+  <div class="bg-blob w-80 h-80 bg-[#ffb3c9] bottom-[-5rem] right-[-5rem]"></div>
+
+  <!-- =========================================================
+       1. LAYAR KUNCI (LOCK SCREEN)
+       ========================================================= -->
+  <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-[#fff0f5] via-[#ffe4ec] to-[#ffd6e5] transition-all duration-500">
+    <div id="lockCard" class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+      <!-- Ikon gembok simpel (bukan hati berlebihan) -->
+      <div class="mx-auto mb-5 w-16 h-16 rounded-2xl bg-gradient-to-tr from-pinkDeep to-pinkMain flex items-center justify-center shadow-lg shadow-pinkDeep/25">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+
+      <h1 id="lockTitle" class="font-display text-3xl sm:text-4xl font-bold text-pinkDeep mb-2"></h1>
+      <p id="lockSubtitle" class="text-sm sm:text-base text-plum/80 font-medium mb-6 leading-relaxed"></p>
+
+      <form id="unlockForm" class="space-y-4">
+        <div class="text-left">
+          <label for="dateInput" class="block text-xs font-bold uppercase tracking-wider text-pinkDeep/90 mb-1.5 ml-1">
+            Tanggal Jadian
+          </label>
+          <input
+            type="date"
+            id="dateInput"
+            required
+            class="w-full px-4 py-3 rounded-2xl border-2 border-softCard bg-white/95 text-plum font-semibold focus:outline-none focus:border-pinkMain focus:ring-4 focus:ring-pinkMain/20 transition"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pinkDeep to-pinkMain text-white font-bold text-base shadow-lg shadow-pinkDeep/25 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
+        >
+          Masuk
+        </button>
+      </form>
+
+      <!-- Pesan Error Kocak -->
+      <p id="lockError" class="hidden mt-4 text-sm font-bold text-pinkDeep bg-pinkMain/15 py-2.5 px-3 rounded-xl"></p>
+
+      <!-- Hint Kecil -->
+      <div class="mt-5">
+        <button
+          type="button"
+          id="hintToggleBtn"
+          class="text-xs font-bold text-plum/55 hover:text-pinkDeep underline underline-offset-4 transition cursor-pointer"
+        >
+          Lupa? Klik buat hint
+        </button>
+        <p id="hintBox" class="hidden mt-2 text-xs text-plum/80 bg-white/90 border border-softCard rounded-xl p-3 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. APLIKASI UTAMA (SETELAH BERHASIL UNLOCK)
+       ========================================================= -->
+  <div id="mainApp" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Header & Navigasi -->
+    <header class="sticky top-0 z-30 pt-3 px-3 sm:px-6">
+      <div class="max-w-4xl mx-auto glass-card rounded-3xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pinkDeep to-pinkMain text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+            N
+          </div>
+          <div>
+            <h2 id="headerTitle" class="font-display text-xl font-bold text-pinkDeep leading-none"></h2>
+            <p id="headerSubtitle" class="text-[11px] font-semibold text-plum/60 mt-0.5"></p>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap justify-center gap-1.5 sm:gap-2" aria-label="Menu utama">
+          <button data-tab="beranda" class="nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-pinkDeep text-white shadow-sm transition cursor-pointer">
+            Beranda
+          </button>
+          <button data-tab="surat" class="nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/75 text-plum hover:bg-softCard transition cursor-pointer">
+            Surat
+          </button>
+          <button data-tab="game" class="nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/75 text-plum hover:bg-softCard transition cursor-pointer">
+            Mini-Game
+          </button>
+          <button data-tab="galeri" class="nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/75 text-plum hover:bg-softCard transition cursor-pointer">
+            Galeri
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+      <!-- ================= TAB 1: BERANDA & TOMBOL KABUR ================= -->
+      <section id="tab-beranda" class="tab-panel fade-up space-y-6">
+        <!-- Card Sapaan + Counter Hari -->
+        <div class="glass-card rounded-3xl p-6 sm:p-9 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-softCard text-pinkDeep text-xs font-bold mb-4">
+            <span id="anniversaryBadge"></span>
+          </div>
+
+          <h1 id="heroTitle" class="font-display text-3xl sm:text-4xl font-bold text-pinkDeep mb-2"></h1>
+          <p id="heroSubtitle" class="text-sm sm:text-base text-plum/80 max-w-xl mx-auto leading-relaxed mb-7"></p>
+
+          <!-- Hitungan Hari Bareng -->
+          <div class="inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-6 bg-white/90 border border-softCard rounded-3xl px-7 py-5 shadow-inner">
+            <div class="text-center">
+              <div id="daysCounter" class="text-4xl sm:text-5xl font-extrabold text-pinkDeep tabular-nums">0</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-plum/55 mt-1">Hari Udah Lewat</div>
+            </div>
+            <div class="hidden sm:block h-10 w-px bg-softCard"></div>
+            <div class="text-center sm:text-left">
+              <div id="liveTimeDetail" class="text-sm sm:text-base font-bold text-plum">0 jam • 0 menit • 0 detik</div>
+              <div class="text-xs text-plum/55 mt-0.5">Lumayan awet juga ya ternyata</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Tombol Kabur-Kaburan -->
+        <div class="glass-card rounded-3xl p-6 sm:p-9 text-center">
+          <h3 id="questionText" class="font-display text-2xl sm:text-3xl font-bold text-plum mb-2"></h3>
+          <p class="text-xs sm:text-sm text-plum/60 mb-6">
+            Pilih satu aja, tapi jangan maksa pencet yang satunya deh
+          </p>
+
+          <div id="runawayArena" class="relative w-full min-h-[150px] sm:min-h-[120px] flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl bg-softBg/80 border border-dashed border-pinkMain/50 p-4 overflow-hidden">
+            <button
+              id="yesBtn"
+              type="button"
+              class="z-10 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pinkDeep to-pinkMain text-white font-bold text-base shadow-lg shadow-pinkDeep/25 hover:scale-105 active:scale-95 transition cursor-pointer"
+            ></button>
+
+            <button
+              id="runawayBtn"
+              type="button"
+              class="z-20 px-6 py-3 rounded-2xl bg-white border-2 border-softCard text-plum/80 font-bold text-sm shadow-sm cursor-pointer select-none"
+            ></button>
+          </div>
+
+          <!-- Teks kocak kecil yang berubah tiap tombol kabur -->
+          <p id="runawayHint" class="mt-3 text-xs font-bold text-pinkDeep/90 min-h-[18px]"></p>
+
+          <!-- Respon setelah klik tombol positif -->
+          <div id="yesResponse" class="hidden mt-5 bg-softCard/65 border border-pinkMain/35 rounded-2xl p-5 fade-up">
+            <p id="yesResponseTitle" class="font-display text-xl text-pinkDeep font-bold mb-1"></p>
+            <p id="yesResponseBody" class="text-sm text-plum/80 font-medium"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: SURAT RAHASIA (AMPLOP) ================= -->
+      <section id="tab-surat" class="tab-panel hidden fade-up space-y-6">
+        <div class="text-center">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pinkDeep mb-1">Surat Rahasia</h2>
+          <p class="text-sm text-plum/70">Klik amplop di bawah buat baca. Jangan langsung cengengesan ya.</p>
+        </div>
+
+        <div class="flex flex-col items-center justify-center pt-2 pb-8">
+          <div id="envelopeContainer" class="envelope-wrapper w-full max-w-lg cursor-pointer select-none">
+            <div class="relative mx-auto w-full bg-gradient-to-b from-[#ffb8d0] to-[#ff9ec0] rounded-3xl shadow-xl shadow-pinkDeep/15 border border-white/70 pt-10 pb-8 px-5 sm:px-6 text-center transition-all duration-500">
+              <!-- Flap atas -->
+              <div class="envelope-flap absolute top-0 left-0 right-0 h-20 rounded-t-3xl bg-gradient-to-b from-[#ff94b8] to-[#ff7aa2] z-20" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+              <!-- Segel bundar -->
+              <div id="envelopeSeal" class="relative z-30 mx-auto -mt-2 mb-4 w-14 h-14 rounded-full bg-pinkDeep text-white flex items-center justify-center font-display font-bold text-sm shadow-lg border-4 border-white transition-transform hover:scale-110">
+                BUKA
+              </div>
+
+              <p id="envelopePrompt" class="relative z-20 text-white font-bold text-sm sm:text-base drop-shadow-sm">
+                Klik buat buka surat
+              </p>
+
+              <!-- Kertas surat -->
+              <div id="letterPaper" class="hidden mt-6 bg-[#fffdf9] text-plum rounded-2xl p-6 sm:p-8 text-left shadow-inner border border-softCard relative fade-up">
+                <p id="letterDate" class="text-xs font-bold text-pinkDeep/80 uppercase tracking-wider mb-3"></p>
+                <div id="letterContent" class="font-hand text-2xl sm:text-[26px] leading-relaxed text-plum space-y-3"></div>
+                <div class="mt-6 pt-4 border-t border-softCard flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-plum/50">Udah gitu doang bacanya</span>
+                  <span id="letterSignature" class="font-display text-base font-bold text-pinkDeep"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="toggleLetterBtn"
+            type="button"
+            class="mt-5 px-6 py-2.5 rounded-2xl bg-white border border-softCard text-pinkDeep font-bold text-sm shadow-sm hover:bg-pinkDeep hover:text-white transition cursor-pointer"
+          >
+            Buka Amplop
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: MINI-GAME (TANGKAP BINTANG PINK) ================= -->
+      <section id="tab-game" class="tab-panel hidden fade-up space-y-5">
+        <div class="text-center">
+          <h2 id="gameTitle" class="font-display text-3xl sm:text-4xl font-bold text-pinkDeep mb-1"></h2>
+          <p id="gameSubtitle" class="text-sm text-plum/75"></p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-2xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+            <div class="flex items-center gap-2 bg-white border border-softCard rounded-2xl px-4 py-2 shadow-sm">
+              <span class="text-xs font-bold uppercase text-plum/50">Skor</span>
+              <span class="text-base font-extrabold text-pinkDeep"><span id="gameScore">0</span>/<span id="gameTarget">12</span></span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-white border border-softCard rounded-2xl px-4 py-2 shadow-sm">
+              <span class="text-xs font-bold uppercase text-plum/50">Waktu</span>
+              <span class="text-base font-extrabold text-pinkDeep"><span id="gameTimer">20</span>d</span>
+            </div>
+
+            <button
+              id="startGameBtn"
+              type="button"
+              class="px-5 py-2 rounded-2xl bg-gradient-to-r from-pinkDeep to-pinkMain text-white font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition cursor-pointer"
+            >
+              Mulai Main
+            </button>
+          </div>
+
+          <!-- Area Game -->
+          <div id="gameArena" class="relative w-full h-[340px] sm:h-[370px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#fff5f8] to-[#ffe0ec] border-2 border-softCard shadow-inner touch-none select-none">
+            <!-- Overlay awal -->
+            <div id="gameOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px] p-4 text-center z-10">
+              <p class="font-display font-bold text-plum text-lg mb-1">Siap klik-klik cepet, neng?</p>
+              <p class="text-xs sm:text-sm text-plum/70 max-w-xs">
+                Klik atau tap bintang pink yang muncul sebelum hilang. Bintang kuning nilainya <b>+2</b>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: GALERI POLAROID ================= -->
+      <section id="tab-galeri" class="tab-panel hidden fade-up space-y-6">
+        <div class="text-center">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-pinkDeep mb-1">Galeri Polaroid</h2>
+          <p class="text-sm text-plum/70">
+          </p>
+        </div>
+
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto px-2 py-2"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-5 px-4 text-xs font-semibold text-plum/50">
+      <span id="footerText"></span>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL HASIL MINI-GAME
+       ========================================================= -->
+  <div id="rewardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-plum/40 backdrop-blur-sm">
+    <div class="glass-card bg-white/95 max-w-sm w-full rounded-3xl p-7 text-center shadow-2xl fade-up">
+      <div id="rewardBadge" class="inline-block px-3 py-1 rounded-full bg-softCard text-pinkDeep text-xs font-bold uppercase tracking-wider mb-3"></div>
+      <h3 id="rewardTitle" class="font-display text-2xl sm:text-3xl font-bold text-pinkDeep mb-2"></h3>
+      <p id="rewardText" class="text-sm sm:text-base text-plum/80 font-medium leading-relaxed mb-6"></p>
+      <div class="flex gap-3 justify-center">
+        <button id="playAgainBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pinkDeep to-pinkMain text-white font-bold text-sm shadow-md hover:scale-105 transition cursor-pointer">
+          Main Lagi
+        </button>
+        <button id="closeRewardBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-softBg text-plum font-bold text-sm border border-softCard hover:bg-softCard/60 transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCRIPT & CONFIG (SEMUA TEKS & DATA ADA DI SINI)
+       ========================================================= -->
+  <script>
+    /**
+     * =========================================================
+     *  CONFIG — CUKUP EDIT BAGIAN INI DI VS CODE!
+     *  Semua teks di seluruh web otomatis mengikuti isi di sini.
+     * =========================================================
+     */
+    const CONFIG = {
+      // Panggilan untuk dia (dipakai di seluruh web)
+      nickname: "neng",
+
+      // Nama panggilan yang diawali huruf besar
+      nicknameCap: "Maya",
+
+      // Tanggal jadian resmi (Format WAJIB YYYY-MM-DD agar sinkron dengan <input type="date">)
+      // Untuk 5 Mei 2025 -> "2025-05-05"
+      anniversaryDate: "2025-05-05",
+
+      // Teks tanggal yang ditampilkan di badge & surat
+      anniversaryLabel: "5 Mei 2025",
+
+      // Judul tab browser
+      pageTitle: "Buat lu",
+
+      // --- TEKS LAYAR KUNCI (LOCK SCREEN) ---
+      lock: {
+        title: "Halo neng",
+        subtitle: "masukkin tanggal jadian kita dulu deh, masa lupa",
+        hint: "Hint: bulan 5, tanggal 5, tahun 2025. Kalo masih salah juga aneh dah lu.",
+        // Daftar pesan kocak acak kalau tanggalnya salah
+        errorMessages: [
+          "ga gitu woi, salah",
+          "duh inget gasih?",
+          "aneh dah lu, masa lupa",
+          "gajelas lu coba lagi",
+          "bisa-bisanya salah tanggal sendiri"
+        ]
+      },
+
+      // --- TEKS HEADER & FOOTER ---
+      headerTitle: "Halo neng",
+      headerSubtitle: "web iseng-iseng biar ga gabut",
+      footerText: "Dibuat iseng tapi niat buat neng.",
+
+      // --- TEKS BERANDA ---
+      hero: {
+        title: "Nah, akhirnya bisa masuk juga lu",
+        subtitle: "Kirain bakal nyangkut di halaman depan gara-gara lupa tanggal. Udah buka kan? Yaudah liat2 aja, gausah banyak protes."
+      },
+
+      // --- TEKS PERTANYAAN & TOMBOL KABUR ---
+      runaway: {
+        question: "Kamu lagi gabut kan? Mau liat sesuatu ga nih?",
+        yesButton: "Gas liat",
+        noButton: "Males ah",
+        // Teks kecil yang berubah setiap kali tombol kabur
+        dodgeMessages: [
+          "eits ga kena",
+          "pencet yang satunya neng",
+          "aneh dah lu ngejar tombol",
+          "ga gitu woi",
+          "gajelas lu, udahlah nyerah"
+        ],
+        responseTitle: "Nah gitu dong, pinter juga lu",
+        responseBody: "Sekarang coba buka tab Surat atau main Mini-Game di atas. Jangan lupa cek Galeri juga."
+      },
+
+      // --- TEKS SURAT RAHASIA (AMPLOP) ---
+      letter: {
+        datePrefix: "Catatan kecil",
+        signature: "- dari orang yang lu ajak ribut tiap hari",
+        paragraphs: [
+          "Halo jelek,",
+          "Sebenernya aku agak males bikin ginian karena takut keliatan alay, tapi yaudah lah sekali-kali gapapa kan.",
+          "Makasih ya udah nemenin hari-hari aku yang kadang gajelas ini. Meski kamu suka aneh, suka ngomel gajelas, dan sering bikin ribut tiap malam, anehnya aku tetep betah aja tuh ngobrol sama kamu.",
+          "Intinya sih gampang aja: aku sayang dan peduli banget sama kamu, neng. Serius ini, bukan becanda.",
+          "Sehat-sehat terus ya, jangan telat makan, dan jangan lupa senyum dikit."
+        ]
+      },
+
+      // --- PENGATURAN MINI-GAME ---
+      game: {
+        title: "Tangkap Pink Star",
+        subtitle: "Ayo woifoto 2foto klik secepetnya, jangan kalah sama jari sendiri",
+        durationSec: 20,
+        targetScore: 12,
+        winBadge: "MANTAP",
+        winTitle: "Gokil, menang juga lu",
+        winText: "Skor lu nembus target. Hadiahnya besok ya, tagih aja minta jajanin kopi atau cemilan.",
+        loseBadge: "YAH",
+        loseTitle: "Yah, kurang cepet neng",
+        loseText: "Bisa-bisanya kalah sama game receh begini. Coba sekali lagi gih, masa nyerah."
+      },
+
+      // --- GALERI FOTO POLAROID ---
+      // CARA GANTI FOTO LOKAL DI VS CODE:
+      // 1. Taruh file foto di folder yang SAMA dengan file HTML ini (misal: foto1.jpg, foto2.jpg).
+      // 2. Ganti bagian `url: ""` menjadi `url: "foto1.jpg"`.
+      // 3. Jika `url` dikosongkan (""), web otomatis menampilkan placeholder SVG pink rapi (tidak broken image).
+      photos: [
+        {
+          url: "foto 1.jpeg", // <-- ganti misalnya jadi "foto1.jpg"
+          label: "Foto pertama bray",
+          caption: "Ini foto apaan ya ohh pas di Mcd",
+          date: "Momen #1",
+          tilt: "-2.2deg"
+        },
+        {
+          url: "foto 2.jpeg", // <-- ganti misalnya jadi "foto2.jpg"
+          label: "Foto kedua nih",
+          caption: "Jir ganteng cuks pas lagi ngonser",
+          date: "Momen #2",
+          tilt: "2deg"
+        },
+        {
+          url: "foto 3.jpeg", // <-- ganti misalnya jadi "foto3.jpg"
+          label: "Foto terakhir",
+          caption: "Lucu nih yang ini ",
+          date: "Momen #3",
+          tilt: "-1.6deg"
+        },
+        {
+          url: "", // <-- ganti misalnya jadi "foto4.jpg"
+          label: "Foto 4",
+          caption: "Slot sengaja kosong, nanti nambah lagi kalo ga males foto",
+          date: "Momen #4",
+          tilt: "2.3deg"
+        }
+      ]
+    };
+
+    /* =========================================================
+       HELPER: PLACEHOLDER SVG (ANTI BROKEN IMAGE)
+       ========================================================= */
+    function makePlaceholderSvg(label) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff0f5"/>
+              <stop offset="50%" stop-color="#ffe4ec"/>
+              <stop offset="100%" stop-color="#ffc2d6"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="450" fill="url(#g)" rx="18"/>
+          <circle cx="300" cy="195" r="46" fill="#ff7aa2" fill-opacity="0.2"/>
+          <path d="M278 208l14-18 12 14 10-12 14 16z" fill="#d63384" fill-opacity="0.65"/>
+          <circle cx="288" cy="178" r="5" fill="#d63384" fill-opacity="0.65"/>
+          <text x="300" y="275" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#d63384">${label}</text>
+          <text x="300" y="305" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#4a1d31" fill-opacity="0.6">Klik buat tes foto atau edit CONFIG.photos</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    /* =========================================================
+       HELPER: CONFETTI PASTEL (BINTANG & BULAT)
+       ========================================================= */
+    function burstConfetti(count = 28) {
+      const colors = ["#ff7aa2", "#d63384", "#ffb3c9", "#ffd166", "#ffffff"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        const size = 8 + Math.random() * 8;
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+        el.style.borderRadius = Math.random() < 0.5 ? "9999px" : "3px";
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 90 + Math.random() * 240;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist + 140}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }
+    }
+
+    /* =========================================================
+       ISI SEMUA TEKS DARI CONFIG
+       ========================================================= */
+    function hydrateUI() {
+      document.title = CONFIG.pageTitle;
+      document.getElementById("lockTitle").textContent = CONFIG.lock.title;
+      document.getElementById("lockSubtitle").textContent = CONFIG.lock.subtitle;
+      document.getElementById("hintBox").textContent = CONFIG.lock.hint;
+
+      document.getElementById("headerTitle").textContent = CONFIG.headerTitle;
+      document.getElementById("headerSubtitle").textContent = CONFIG.headerSubtitle;
+      document.getElementById("footerText").textContent = CONFIG.footerText;
+
+      document.getElementById("anniversaryBadge").textContent = `Sejak ${CONFIG.anniversaryLabel}`;
+      document.getElementById("heroTitle").textContent = CONFIG.hero.title;
+      document.getElementById("heroSubtitle").textContent = CONFIG.hero.subtitle;
+
+      document.getElementById("questionText").textContent = CONFIG.runaway.question;
+      document.getElementById("yesBtn").textContent = CONFIG.runaway.yesButton;
+      document.getElementById("runawayBtn").textContent = CONFIG.runaway.noButton;
+      document.getElementById("yesResponseTitle").textContent = CONFIG.runaway.responseTitle;
+      document.getElementById("yesResponseBody").textContent = CONFIG.runaway.responseBody;
+
+      // Surat
+      document.getElementById("letterDate").textContent = `${CONFIG.letter.datePrefix} • ${CONFIG.anniversaryLabel}`;
+      document.getElementById("letterSignature").textContent = CONFIG.letter.signature;
+      const letterBox = document.getElementById("letterContent");
+      letterBox.innerHTML = "";
+      CONFIG.letter.paragraphs.forEach(text => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        letterBox.appendChild(p);
+      });
+
+      // Mini-game
+      document.getElementById("gameTitle").textContent = CONFIG.game.title;
+      document.getElementById("gameSubtitle").textContent = CONFIG.game.subtitle;
+      document.getElementById("gameTarget").textContent = CONFIG.game.targetScore;
+      document.getElementById("gameTimer").textContent = CONFIG.game.durationSec;
+
+      // Galeri
+      renderGallery();
+    }
+
+    /* =========================================================
+       1. LAYAR KUNCI (VALIDASI 2025-05-05)
+       ========================================================= */
+    function normalizeDateInput(val) {
+      if (!val) return "";
+      const clean = val.trim();
+      // Sudah YYYY-MM-DD (dari <input type="date">)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      // Antisipasi format D-M-YYYY atau DD-MM-YYYY
+      const match = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (match) {
+        const d = match[1].padStart(2, "0");
+        const m = match[2].padStart(2, "0");
+        const y = match[3];
+        return `${y}-${m}-${d}`;
+      }
+      return clean;
+    }
+
+    function initLockScreen() {
+      const form = document.getElementById("unlockForm");
+      const input = document.getElementById("dateInput");
+      const errEl = document.getElementById("lockError");
+      const card = document.getElementById("lockCard");
+      const screen = document.getElementById("lockScreen");
+      const mainApp = document.getElementById("mainApp");
+      const hintBtn = document.getElementById("hintToggleBtn");
+      const hintBox = document.getElementById("hintBox");
+
+      hintBtn.addEventListener("click", () => hintBox.classList.toggle("hidden"));
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = normalizeDateInput(input.value);
+        const expected = normalizeDateInput(CONFIG.anniversaryDate);
+
+        if (entered === expected) {
+          errEl.classList.add("hidden");
+          burstConfetti(32);
+          screen.style.opacity = "0";
+          screen.style.transform = "scale(1.03)";
+          setTimeout(() => {
+            screen.classList.add("hidden");
+            mainApp.classList.remove("hidden");
+            startDaysCounter();
+          }, 480);
+        } else {
+          const msgs = CONFIG.lock.errorMessages;
+          errEl.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+          errEl.classList.remove("hidden");
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+        }
+      });
+    }
+
+    /* =========================================================
+       HITUNGAN HARI SEJAK TANGGAL JADIAN
+       ========================================================= */
+    function startDaysCounter() {
+      const start = new Date(`${CONFIG.anniversaryDate}T00:00:00`);
+      const daysEl = document.getElementById("daysCounter");
+      const detailEl = document.getElementById("liveTimeDetail");
+
+      function update() {
+        const now = new Date();
+        let diff = Math.max(0, now - start);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        diff -= days * (1000 * 60 * 60 * 24);
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        diff -= hours * (1000 * 60 * 60);
+        const minutes = Math.floor(diff / (1000 * 60));
+        diff -= minutes * (1000 * 60);
+        const seconds = Math.floor(diff / 1000);
+
+        daysEl.textContent = days.toLocaleString("id-ID");
+        detailEl.textContent = `${hours} jam • ${minutes} menit • ${seconds} detik`;
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* =========================================================
+       NAVIGASI TAB
+       ========================================================= */
+    function initTabs() {
+      const btns = document.querySelectorAll(".nav-btn");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      btns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          btns.forEach(b => {
+            b.className = "nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/75 text-plum hover:bg-softCard transition cursor-pointer";
+          });
+          btn.className = "nav-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-pinkDeep text-white shadow-sm transition cursor-pointer";
+
+          panels.forEach(p => p.classList.add("hidden"));
+          document.getElementById(`tab-${target}`).classList.remove("hidden");
+        });
+      });
+    }
+
+    /* =========================================================
+       2. TOMBOL KABUR-KABURAN
+       ========================================================= */
+    function initRunawayButton() {
+      const arena = document.getElementById("runawayArena");
+      const runBtn = document.getElementById("runawayBtn");
+      const hint = document.getElementById("runawayHint");
+      const yesBtn = document.getElementById("yesBtn");
+      const yesResponse = document.getElementById("yesResponse");
+      let count = 0;
+
+      function dodge(e) {
+        if (e && e.type === "touchstart") e.preventDefault();
+        const aRect = arena.getBoundingClientRect();
+        const bRect = runBtn.getBoundingClientRect();
+        const maxX = Math.max(0, aRect.width - bRect.width - 16);
+        const maxY = Math.max(0, aRect.height - bRect.height - 16);
+
+        runBtn.style.position = "absolute";
+        runBtn.style.left = `${8 + Math.random() * maxX}px`;
+        runBtn.style.top = `${8 + Math.random() * maxY}px`;
+
+        const msgs = CONFIG.runaway.dodgeMessages;
+        hint.textContent = msgs[count % msgs.length];
+        count++;
+      }
+
+      runBtn.addEventListener("mouseenter", dodge);
+      runBtn.addEventListener("touchstart", dodge, { passive: false });
+      runBtn.addEventListener("click", dodge);
+
+      yesBtn.addEventListener("click", () => {
+        hint.textContent = "";
+        yesResponse.classList.remove("hidden");
+        burstConfetti(30);
+      });
+    }
+
+    /* =========================================================
+       3. SURAT RAHASIA (AMPLOP)
+       ========================================================= */
+    function initEnvelope() {
+      const container = document.getElementById("envelopeContainer");
+      const paper = document.getElementById("letterPaper");
+      const prompt = document.getElementById("envelopePrompt");
+      const seal = document.getElementById("envelopeSeal");
+      const btn = document.getElementById("toggleLetterBtn");
+      let isOpen = false;
+
+      function toggle() {
+        isOpen = !isOpen;
+        if (isOpen) {
+          container.classList.add("envelope-open");
+          paper.classList.remove("hidden");
+          prompt.textContent = "Udah kebuka nih";
+          seal.textContent = "SIP";
+          btn.textContent = "Tutup Amplop";
+          burstConfetti(18);
+        } else {
+          container.classList.remove("envelope-open");
+          paper.classList.add("hidden");
+          prompt.textContent = "Klik buat buka surat";
+          seal.textContent = "BUKA";
+          btn.textContent = "Buka Amplop";
+        }
+      }
+
+      container.addEventListener("click", toggle);
+      btn.addEventListener("click", toggle);
+    }
+
+    /* =========================================================
+       4. MINI-GAME: TANGKAP PINK STAR (20 DETIK)
+       ========================================================= */
+    let gameTimerId = null;
+    let spawnTimerId = null;
+    let gameRunning = false;
+    let gameScore = 0;
+    let gameTime = CONFIG.game.durationSec;
+
+    function spawnStar() {
+      if (!gameRunning) return;
+      const arena = document.getElementById("gameArena");
+      const isBonus = Math.random() < 0.22;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "absolute flex items-center justify-center rounded-full shadow-md transition transform hover:scale-110 active:scale-90 cursor-pointer";
+      const size = isBonus ? 48 : 44;
+      btn.style.width = `${size}px`;
+      btn.style.height = `${size}px`;
+      btn.style.background = isBonus
+        ? "linear-gradient(135deg, #ffe066, #ffb703)"
+        : "linear-gradient(135deg, #ff7aa2, #d63384)";
+      btn.innerHTML = `<svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`;
+
+      const maxX = Math.max(8, arena.clientWidth - size - 8);
+      const maxY = Math.max(8, arena.clientHeight - size - 8);
+      btn.style.left = `${8 + Math.random() * maxX}px`;
+      btn.style.top = `${8 + Math.random() * maxY}px`;
+
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!gameRunning) return;
+        gameScore += isBonus ? 2 : 1;
+        document.getElementById("gameScore").textContent = gameScore;
+        btn.remove();
+      });
+
+      arena.appendChild(btn);
+      setTimeout(() => {
+        if (btn.parentNode) btn.remove();
+      }, isBonus ? 1100 : 1350);
+    }
+
+    function startGame() {
+      clearInterval(gameTimerId);
+      clearInterval(spawnTimerId);
+      const arena = document.getElementById("gameArena");
+      arena.querySelectorAll("button").forEach(b => b.remove());
+
+      gameRunning = true;
+      gameScore = 0;
+      gameTime = CONFIG.game.durationSec;
+
+      document.getElementById("gameScore").textContent = "0";
+      document.getElementById("gameTimer").textContent = gameTime;
+      document.getElementById("gameOverlay").classList.add("hidden");
+      document.getElementById("rewardModal").classList.add("hidden");
+
+      spawnStar();
+      spawnTimerId = setInterval(spawnStar, 620);
+      gameTimerId = setInterval(() => {
+        gameTime--;
+        document.getElementById("gameTimer").textContent = gameTime;
+        if (gameTime <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(gameTimerId);
+      clearInterval(spawnTimerId);
+
+      const arena = document.getElementById("gameArena");
+      arena.querySelectorAll("button").forEach(b => b.remove());
+      document.getElementById("gameOverlay").classList.remove("hidden");
+
+      const won = gameScore >= CONFIG.game.targetScore;
+      document.getElementById("rewardBadge").textContent = won ? CONFIG.game.winBadge : CONFIG.game.loseBadge;
+      document.getElementById("rewardTitle").textContent = won ? CONFIG.game.winTitle : CONFIG.game.loseTitle;
+      document.getElementById("rewardText").textContent = `Skor akhir: ${gameScore}/${CONFIG.game.targetScore}. ` + (won ? CONFIG.game.winText : CONFIG.game.loseText);
+      document.getElementById("rewardModal").classList.remove("hidden");
+
+      if (won) burstConfetti(36);
+    }
+
+    function initGame() {
+      document.getElementById("startGameBtn").addEventListener("click", startGame);
+      document.getElementById("playAgainBtn").addEventListener("click", startGame);
+      document.getElementById("closeRewardBtn").addEventListener("click", () => {
+        document.getElementById("rewardModal").classList.add("hidden");
+      });
+    }
+
+    /* =========================================================
+       5. GALERI POLAROID (PREVIEW UPLOAD + PLACEHOLDER SVG)
+       ========================================================= */
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = "";
+
+      CONFIG.photos.forEach((photo, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid bg-white rounded-2xl p-3.5 pb-6 shadow-lg border border-softCard cursor-pointer relative group";
+        card.style.transform = `rotate(${photo.tilt})`;
+
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.className = "hidden";
+
+        const frame = document.createElement("div");
+        frame.className = "w-full aspect-[4/3] rounded-xl overflow-hidden bg-softBg relative border border-softCard";
+
+        const img = document.createElement("img");
+        img.src = photo.url || makePlaceholderSvg(photo.label);
+        img.alt = photo.label;
+        img.className = "w-full h-full object-cover";
+        img.onerror = () => {
+          img.src = makePlaceholderSvg(photo.label);
+        };
+
+        const hoverBadge = document.createElement("div");
+        hoverBadge.className = "opacity-0 group-hover:opacity-100 transition absolute inset-0 bg-plum/30 flex items-center justify-center text-white text-xs font-bold";
+        hoverBadge.textContent = "Ganti Preview Foto";
+
+        frame.appendChild(img);
+        frame.appendChild(hoverBadge);
+
+        const captionBox = document.createElement("div");
+        captionBox.className = "mt-3.5 text-center px-1";
+        captionBox.innerHTML = `
+          <p class="font-hand text-2xl text-plum leading-snug">${photo.caption}</p>
+          <p class="text-[11px] font-bold text-pinkDeep/75 uppercase tracking-wider mt-1">${photo.date}</p>
+        `;
+
+        card.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        card.appendChild(fileInput);
+        card.appendChild(frame);
+        card.appendChild(captionBox);
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       JALANKAN SEMUA FITUR
+       ========================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      hydrateUI();
+      initLockScreen();
+      initTabs();
+      initRunawayButton();
+      initEnvelope();
+      initGame();
+    });
+  </script>
+</body>
+<!-- ==================== FITUR TAMBAHAN (MUSIK, VOUCHER, EASTER EGG) ==================== -->
+<style>
+  .extra-float-btn {
+    position: fixed;
+    bottom: 20px;
+    z-index: 9998;
+    background: rgba(255, 255, 255, 0.92);
+    color: #d62d70;
+    border: 2px solid #ffb3cf;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(214, 45, 112, 0.18);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, background 0.2s ease;
+    backdrop-filter: blur(8px);
+  }
+  .extra-float-btn:hover { transform: translateY(-2px); background: #fff0f6; }
+  .extra-float-btn:active { transform: scale(0.96); }
+
+  #extra-music-btn { right: 20px; }
+  #extra-voucher-btn { left: 20px; }
+
+  #extra-music-btn.playing {
+    background: #ff4d8d;
+    color: #ffffff;
+    border-color: #ff4d8d;
+  }
+
+  /* Tombol Easter Egg tersembunyi di pojok kanan atas */
+  #extra-easter-trigger {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 9997;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 77, 141, 0.18);
+    color: #d62d70;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    opacity: 0.35;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #extra-easter-trigger:hover { opacity: 1; transform: scale(1.15); }
+
+  /* Modal Pop-up */
+  .extra-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(60, 15, 35, 0.48);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .extra-modal-backdrop.open { display: flex; }
+
+  .extra-modal-card {
+    background: #fff9fb;
+    border: 2px solid #ffc2d9;
+    border-radius: 22px;
+    padding: 26px 22px;
+    width: 100%;
+    max-width: 370px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(120, 20, 60, 0.22);
+    animation: extraPop 0.25s ease;
+    position: relative;
+  }
+  @keyframes extraPop {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .extra-modal-card h3 {
+    margin: 0 0 8px;
+    color: #d62d70;
+    font-size: 20px;
+  }
+  .extra-modal-card p {
+    margin: 0 0 14px;
+    color: #5c3a48;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .extra-voucher-box {
+    background: #ffe6f0;
+    border: 2px dashed #ff4d8d;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 12px 0 16px;
+  }
+  .extra-voucher-title {
+    font-weight: 800;
+    color: #b81d5c;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .extra-voucher-code {
+    display: inline-block;
+    background: #ffffff;
+    color: #d62d70;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin-top: 4px;
+    border: 1px solid #ffb3cf;
+  }
+  .extra-action-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s ease;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .extra-btn-primary { background: #ff4d8d; color: #fff; }
+  .extra-btn-wa { background: #25d366; color: #fff; }
+  .extra-btn-ghost { background: #f5e1ea; color: #7a4258; }
+  .extra-action-btn:hover { opacity: 0.92; }
+
+  #extra-egg-img {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    border: 2px solid #ffc2d9;
+    display: none;
+  }
+
+  @media (max-width: 480px) {
+    .extra-float-btn { padding: 8px 13px; font-size: 12px; bottom: 14px; }
+    #extra-music-btn { right: 12px; }
+    #extra-voucher-btn { left: 12px; }
+  }
+</style>
+
+<!-- Elemen Audio Latar -->
+<audio id="extra-bg-audio" loop preload="auto">
+  <source id="extra-audio-source" src="" type="audio/mpeg" />
+</audio>
+
+<!-- Tombol Mengambang -->
+<button id="extra-voucher-btn" class="extra-float-btn" type="button">
+  <span>🎟️</span> <span>Klaim Voucher</span>
+</button>
+
+<button id="extra-music-btn" class="extra-float-btn" type="button" title="Play / Pause Lagu">
+  <span id="extra-music-icon">▶️</span> <span id="extra-music-text">Putar Lagu</span>
+</button>
+
+<!-- Tombol Rahasia Easter Egg (pojok kanan atas) -->
+<button id="extra-easter-trigger" type="button" title="?">?</button>
+
+<!-- Modal Voucher Random -->
+<div id="extra-voucher-modal" class="extra-modal-backdrop">
+  <div class="extra-modal-card">
+    <h3>Voucher Random Buat Neng</h3>
+    <p>Klik kocok kalo ga cocok, maksimal 1 jangan ngelunjak.</p>
+    <div class="extra-voucher-box">
+      <div id="extra-voucher-title" class="extra-voucher-title">-</div>
+      <div id="extra-voucher-desc" style="font-size:13px;color:#6e4053;">-</div>
+      <div id="extra-voucher-code" class="extra-voucher-code">KODE</div>
+    </div>
+    <button id="extra-roll-voucher" class="extra-action-btn extra-btn-primary" type="button">
+      🎲 Kocok Voucher Lain
+    </button>
+    <a id="extra-wa-claim" class="extra-action-btn extra-btn-wa" href="#" target="_blank" rel="noopener">
+      📲 Klaim ke WA aku
+    </a>
+    <button class="extra-action-btn extra-btn-ghost" type="button" onclick="closeExtraModal('extra-voucher-modal')">
+      Tutup
+    </button>
+  </div>
+</div>
+
+<!-- Modal Easter Egg -->
+<div id="extra-egg-modal" class="extra-modal-backdrop">
+  <div class="extra-modal-card">
+    <h3 id="extra-egg-title">Ketemu Aja Lu Wkwk</h3>
+    <img id="extra-egg-img" src="" alt="Foto rahasia" />
+    <p id="extra-egg-text"></p>
+    <button class="extra-action-btn extra-btn-primary" type="button" onclick="closeExtraModal('extra-egg-modal')">
+      Oke Sip, Tutup
+    </button>
+  </div>
+</div>
+
+<script>
+  // ====== EDIT PENGATURAN DI SINI ======
+  const EXTRA_CONFIG = {
+    // 1. Nama file lagu lokal (taruh sejajar index.html)
+    musicFile: "lagu.mp3",
+    musicVolume: 0.45, // 0.0 sampai 1.0
+
+    // 2. Nomor WhatsApp kamu (pakai format 628xxx, tanpa +, tanpa spasi)
+    whatsappNumber: "6287736525722",
+
+    // 3. Daftar voucher kocak yang bisa diklaim random
+    vouchers: [
+      {
+        title: "Bebas Pilih Makan",
+        desc: "Mau seblak, ramen, atau apa aja terserah kamu, aku yg bayarin tp tunggu cair (jangan yg bikin bangkrut).",
+        code: "MAKAN-GRATIS"
+      },
+      {
+        title: "Bebas Ngomel 1x",
+        desc: "Kalo kamu lagi bete, silakan ceramah bebas tanpa aku bantah sampe lega.",
+        code: "OMEL-VIP"
+      },
+      {
+        title: "Ditraktir Kopi / Es",
+        desc: "Berlaku buat beli es kopi, boba, atau minuman manis pilihan tpi jgn aneh2.",
+        code: "ES-DINGIN"
+      },
+      {
+        title: "Nonton Bareng Pilihan",
+        desc: "Film apa aja aku ngikut ikut, meskipun filmnya aneh atau bikin ngantuk.",
+        code: "NOBAR-GAS"
+      },
+      {
+        title: "Bonus Peluk / Jalan Santai",
+        desc: "Voucher gabut: dipake pas lagi capek atau cuma pengen keluar muter-muter.",
+        code: "GABUT-01"
+      }
+    ],
+
+    // 4. Isi Easter Egg rahasia
+    easterEgg: {
+      title: "Dih Nemu Aja Lu",
+      // Kosongkan "" kalau cuma mau teks, atau isi nama file foto (misal: "aib.jpeg")
+      image: "aib.jpeg",
+      text: "Niat banget nyari tombol pojok kanan atas. Yaudah, ini wejangan dikit: makasih ya udah selalu seru diajak ribut dan gajelas bareng. Jangan ilfeel dulu, masih banyak momen seru yang belum kejadian."
+    }
+  };
+  // =====================================
+
+  // Setup Audio
+  const extraAudio = document.getElementById("extra-bg-audio");
+  const extraAudioSource = document.getElementById("extra-audio-source");
+  const extraMusicBtn = document.getElementById("extra-music-btn");
+  const extraMusicIcon = document.getElementById("extra-music-icon");
+  const extraMusicText = document.getElementById("extra-music-text");
+
+  extraAudioSource.src = EXTRA_CONFIG.musicFile;
+  extraAudio.volume = EXTRA_CONFIG.musicVolume;
+  extraAudio.load();
+
+  extraMusicBtn.addEventListener("click", async () => {
+    try {
+      if (extraAudio.paused) {
+        await extraAudio.play();
+        extraMusicBtn.classList.add("playing");
+        extraMusicIcon.textContent = "⏸️";
+        extraMusicText.textContent = "Pause Lagu";
+      } else {
+        extraAudio.pause();
+        extraMusicBtn.classList.remove("playing");
+        extraMusicIcon.textContent = "▶️";
+        extraMusicText.textContent = "Putar Lagu";
+      }
+    } catch (err) {
+      alert("File musik '" + EXTRA_CONFIG.musicFile + "' belum ketemu di folder. Cek nama filenya ya!");
+    }
+  });
+
+  // Setup Modal Helper
+  function openExtraModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+  function closeExtraModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+  document.querySelectorAll(".extra-modal-backdrop").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (e.target === el) el.classList.remove("open");
+    });
+  });
+
+  // Setup Voucher Random
+  const vTitle = document.getElementById("extra-voucher-title");
+  const vDesc = document.getElementById("extra-voucher-desc");
+  const vCode = document.getElementById("extra-voucher-code");
+  const vWa = document.getElementById("extra-wa-claim");
+  let lastVoucherIdx = -1;
+
+  function rollVoucher() {
+    const list = EXTRA_CONFIG.vouchers;
+    if (!list.length) return;
+    let idx = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && idx === lastVoucherIdx) {
+      idx = (idx + 1) % list.length;
+    }
+    lastVoucherIdx = idx;
+    const item = list[idx];
+    const uniqueCode = item.code + "-" + Math.floor(100 + Math.random() * 900);
+
+    vTitle.textContent = item.title;
+    vDesc.textContent = item.desc;
+    vCode.textContent = uniqueCode;
+
+    const msg = `Woi, gue klaim voucher: *${item.title}* (Kode: ${uniqueCode}). Janji harus ditepatin ya!`;
+    vWa.href = `https://wa.me/${EXTRA_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  }
+
+  document.getElementById("extra-voucher-btn").addEventListener("click", () => {
+    rollVoucher();
+    openExtraModal("extra-voucher-modal");
+  });
+  document.getElementById("extra-roll-voucher").addEventListener("click", rollVoucher);
+
+  // Setup Easter Egg
+  const eggBtn = document.getElementById("extra-easter-trigger");
+  const eggTitle = document.getElementById("extra-egg-title");
+  const eggImg = document.getElementById("extra-egg-img");
+  const eggText = document.getElementById("extra-egg-text");
+
+  eggTitle.textContent = EXTRA_CONFIG.easterEgg.title;
+  eggText.textContent = EXTRA_CONFIG.easterEgg.text;
+  if (EXTRA_CONFIG.easterEgg.image) {
+    eggImg.src = EXTRA_CONFIG.easterEgg.image;
+    eggImg.style.display = "block";
+  }
+
+  eggBtn.addEventListener("click", () => {
+    openExtraModal("extra-egg-modal");
+  });
+</script>
+<!-- ==================== AKHIR FITUR TAMBAHAN ==================== -->
+</html>
